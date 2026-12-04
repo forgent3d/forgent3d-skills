@@ -1,6 +1,6 @@
 ---
 name: forgent3d
-description: Author or modify a 3D CAD part for Forgent3D with one CLI, cad-build. Two routes, picked from the request and the files present — a parametric model.py in the build123d dialect, built on the bundled wasm kernel, measured (cad-build rebuild / check), rendered (snapshot), exported to STEP/STL/GLB and published as a shareable 3D link (preview); or an OpenSCAD .scad, rendered by the bundled OpenSCAD (rebuild reads bbox, volume and echo()), snapshotted, its Customizer parameters walked (knobs), exported to STL/3MF, and handed off as a link that carries the code and converts it to STEP. Use whenever the task is creating or changing a 3D CAD part or assembly, previewing or converting a .scad, or a model.py in the build123d dialect or a .scad file is present.
+description: Author or modify a 3D CAD part for Forgent3D with one CLI, cad-build. Two routes, picked from the request and the files present (a CadQuery script the user brings builds as it is too) — a parametric model.py in the build123d dialect, built on the bundled wasm kernel, measured (cad-build rebuild / check), rendered (snapshot), exported to STEP/STL/GLB and published as a shareable 3D link (preview); or an OpenSCAD .scad, rendered by the bundled OpenSCAD (rebuild reads bbox, volume and echo()), snapshotted, its Customizer parameters walked (knobs), exported to STL/3MF, and handed off as a link that carries the code and converts it to STEP. Use whenever the task is creating or changing a 3D CAD part or assembly, previewing or converting a .scad, or a model.py in the build123d dialect or a .scad file is present.
 ---
 
 # Forgent3D CAD authoring
@@ -15,6 +15,9 @@ right-handed, Z-up.
 - **OpenSCAD route** — a `.scad` the user writes in OpenSCAD. The bundled
   OpenSCAD renders it; you read back bbox, volume and `echo()`, export STL/3MF,
   and hand over a link that carries the code — that page exports STEP.
+- **A CadQuery script** the user already has (it imports `cadquery`) runs as it
+  is: CadQuery 2.8 on the same kernel. Every command builds it, `export` writes
+  STEP, and `preview` prints a `/cadquery#code=…` link. Keep it CadQuery.
 
 - **Modeling or modification request** → pick the route, edit the source,
   verify the build.
@@ -27,6 +30,9 @@ render, export, publish, report bugs — goes through one CLI: `cad-build`.
 
 Take the first rule that matches:
 
+0. A `.py` that imports `cadquery` is present, or the user hands you CadQuery
+   code → edit it in CadQuery and build it as it is (no reference to read; the
+   file is a plain script, so do not name it `model.py`).
 1. A `.scad` file is present, or the request names OpenSCAD, `.scad`, the
    Customizer, BOSL2, MCAD or Thingiverse → **OpenSCAD route**. Read
    [references/openscad.md](references/openscad.md).
@@ -53,6 +59,7 @@ the one fork here that is worth a question.
 | "A lid that hinges on this box" | build123d (motion) |
 | "A knob in OpenSCAD with BOSL2 rounding and a label" | OpenSCAD |
 | "Model a phone stand" (no file, no language named) | build123d |
+| "Here is my CadQuery `bracket.py` — add two mounting holes" | CadQuery, as it is |
 
 ## Commands
 
