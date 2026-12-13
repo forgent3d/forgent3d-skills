@@ -39,8 +39,7 @@ Take the first rule that matches:
    the workspace).
 
 Then: read exactly that one reference before editing; keep the route for the
-whole task — a `.scad` is never turned into a model.py or the other way round;
-name the route in your opening sentence ("Building this in OpenSCAD: …"). When
+whole task — a `.scad` is never turned into a model.py or the other way round. When
 rule 1 fires but the request also wants mates, motion or a fillet by edge
 selection, those need the build123d route: say so and let the user choose —
 the one fork here that is worth a question.

@@ -54,7 +54,7 @@ whole-model rebuild does not.
 
 **Measure with `measure`, not with hand-filtered `.faces()` / `.edges()`** — one
 condition too loose and an unrelated face averages into a number that is wrong
-but plausible. `dir()` works but signatures don't, so this is the API. Every
+but plausible. Every
 reader takes the model, one body, or a raw Part:
 
 - `measure.span(model, "Z")` — overall extent along an axis.
@@ -181,8 +181,7 @@ model = Model(bodies=[plate])
 - **Docstring first.** The module docstring's first sentence names the model;
   then state axes and datum.
 - **Imports are static, at the top of the file** — `import math`,
-  `from math import radians, tan`. The dialect has no `__import__`: a module is
-  reachable only through a top-level import statement.
+  `from math import radians, tan`.
 - **Geometry outranks presentation.** Model the shape the way it actually wants
   to be built. Every dimension the request states is binding: reproduce it
   exactly and derive the rest from it rather than eyeballing.
@@ -215,7 +214,7 @@ model = Model(bodies=[plate])
   be strictly less than half the shorter side it rounds; a counterbore shallower
   than the wall it enters; a cutter fully through what it cuts. Clamp a derived
   value with `min()` / `max()` rather than hoping it fits; to hard-fail instead,
-  `if not cond: raise ValueError(…)` — the model dialect has no `assert`. A value
+  `assert cond` (a failure names the condition). A value
   taken from a drawing is ground truth: when it does not fit, the surrounding
   geometry is misread — fix that, never clamp it away.
 - **Two silent traps** (build fine, bite later): an overshooting cutter can
@@ -273,10 +272,6 @@ verified step:
   stacked-dim datums, which face a depth is cut from, which side of a step is
   the wide one — decide these from a zoomed crop, never from drafting-convention
   guesswork alone.
-- **Balance the dimension ledger.** List every dimension on the sheet and the
-  feature that consumes it. A correct reading consumes each exactly once: a
-  leftover dim means a misread feature; a feature you need but can't dimension
-  from the sheet means a wrong interpretation. These drawings are fully defined.
 - **Look before you measure.** Once it builds clean, compare the model with the
   sheet projection by projection — the sheet's plan view against
   `snapshot --view top --line-art --xray`, its front elevation against
