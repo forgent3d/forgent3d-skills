@@ -8,8 +8,9 @@ Cline, Copilot, Windsurf, …) how to work with Forgent3D.
 
 - **[forgent3d](skills/forgent3d/)** — author / modify a 3D CAD part with Forgent3D.
   One skill, two routes it picks from the request: a build123d-dialect `model.py`
-  (built and measured on the bundled wasm engine, exported to STEP, hosted as an
-  editable 3D link) or an OpenSCAD `.scad` (rendered by the bundled OpenSCAD, read
+  (built and measured on the bundled wasm engine, exported locally as a mesh, and
+  uploaded to the user's own Forgent3D account — a shareable 3D link, and the page
+  that edits it and exports exact STEP) or an OpenSCAD `.scad` (rendered by the bundled OpenSCAD, read
   back, exported to STL/3MF, handed off as a link that carries the code and
   converts it to STEP). Nothing to install either way.
 

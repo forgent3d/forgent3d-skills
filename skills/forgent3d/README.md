@@ -4,8 +4,9 @@ Lets a coding agent (Claude Code / Codex / …) author and modify a 3D CAD part 
 **Forgent3D**, by one of two routes it picks from the request and the files present:
 
 - **build123d route** — edit a build123d-dialect `model.py`, build-check / measure /
-  look at it with the bundled wasm engine, export STEP and hand off a hosted 3D link
-  (what the product's workspace keeps editing).
+  look at it with the bundled wasm engine, export meshes locally, and upload it to the
+  user's own Forgent3D account (`cad-build login` once, then `preview`): a shareable 3D
+  link, and the model page where it keeps being edited and exports exact STEP.
 - **OpenSCAD route** — edit a `.scad`; the bundled OpenSCAD renders it, the agent reads
   bbox / volume / `echo()` back, walks the Customizer parameters, exports STL/3MF and
   hands off a link that carries the code (that page converts it to STEP).
@@ -28,15 +29,20 @@ cad-build rebuild    <file.py | file.scad>                           # build or 
 cad-build check      <file.py> --code '…'                            # probe the built model — build123d route only
 cad-build snapshot   <file> [--view front] [--line-art] [--xray]     # orthographic PNG
 cad-build knobs      <file>                                          # every published control built at its extremes
-cad-build export     <file> --format step|stl|3mf|glb|obj            # step: build123d route only
-cad-build preview    <file>                                          # → shareable link
+cad-build export     <file> --format stl|3mf|glb|obj                 # meshes, local and free
+cad-build login      --no-open                                       # sign in: prints a URL + code, waits for approval
+cad-build whoami                                                     # which Forgent3D account preview uploads to
+cad-build logout                                                     # revoke and forget the sign-in
+cad-build preview    <file>                                          # model.py → user's account + links; .scad → link
 cad-build recipe     <motion|pocket|outline>                         # build123d route references
 cad-build feedback --message '…' <file>                              # report an engine/tool bug
 ```
 
 The OpenSCAD route, the `imports/` handling on the build123d route (`import_cad`,
 `mesh_bounds`, `mesh_section`, the imports upload in `preview`) and `.scad` input in
-general need `@forgent3d/cad-build` **0.4.0 or later**. SKILL.md uses commands and flags
+general need `@forgent3d/cad-build` **0.4.0 or later**; `login` / `whoami` / `logout`,
+the signed-in `preview` and the mesh-only `export` need **0.6.0 or later** (from 0.6.0 STEP
+is exported on Forgent3D web, not by the CLI). SKILL.md uses commands and flags
 of the current CLI; the launcher always asks npx for `@latest`, so a new CLI must be
 **published before** skill text that relies on it is pushed.
 
