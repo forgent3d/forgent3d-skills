@@ -1,41 +1,62 @@
 # forgent3d-skills
 
-Forgent3D's collection of [agent skills](https://github.com/vercel-labs/skills) —
-portable instruction sets that teach a coding agent (Claude Code, Codex, Cursor,
-Cline, Copilot, Windsurf, …) how to work with Forgent3D.
+Official Forgent3D plugin and [agent skill](https://skills.sh) for parametric 3D CAD authoring and OpenSCAD rendering across **Claude Code**, **Cursor**, **OpenAI Codex**, **Gemini CLI**, **Antigravity**, and other `SKILL.md`-compatible coding agents.
 
-## Skills
+## What it does
 
-- **[forgent3d](skills/forgent3d/)** — author / modify a 3D CAD part with Forgent3D.
-  One skill, two routes it picks from the request: a build123d-dialect `model.py`
-  (built and measured on the bundled wasm engine, exported locally as a mesh, and
-  uploaded to the user's own Forgent3D account — a shareable 3D link, and the page
-  that edits it and exports exact STEP) or an OpenSCAD `.scad` (rendered by the bundled OpenSCAD, read
-  back, exported to STL/3MF, handed off as a link that carries the code and
-  converts it to STEP). Nothing to install either way.
+- **[forgent3d](skills/forgent3d/)** — author, measure, inspect, and export 3D CAD parts with one CLI (`@forgent3d/cad-build`, bundled Pyodide + OCCT + OpenSCAD wasm — no Python, OpenSCAD, or OCCT install required).
+  - **build123d route (`model.py`)**: exact B-rep build & dimension report (`rebuild`), assertion probes (`check`), orthographic & feature-zoom PNG renders (`snapshot`), parametric range checks (`knobs`), free local mesh export (`STL` / `3MF` / `GLB` / `OBJ`), and OAuth-authenticated upload (`login` + `preview`) into your own Forgent3D account for interactive 3D preview, browser editing, and exact STEP export.
+  - **OpenSCAD route (`.scad`)**: native OpenSCAD wasm rendering (`rebuild`), Customizer range checks (`knobs`), orthographic snapshots, local `STL` / `3MF` / `GLB` / `OBJ` export, and zero-upload `/scad#code=...` links for live Customizer sliders and exact B-rep STEP conversion.
 
 ## Install
 
-Uses the `skills` convention (`skills/<name>/SKILL.md`), so any `skills`-aware
-agent can install directly:
+### Universal (`skills.sh` — Claude Code, Cursor, Codex, Gemini CLI, Windsurf, Copilot, …)
 
-```
-# the whole collection
+```bash
 npx skills add forgent3d/forgent3d-skills
+```
+
+### Claude Code (Plugin Marketplace)
+
+```bash
+claude plugin marketplace add forgent3d/forgent3d-skills
+claude plugin install forgent3d@forgent3d
+```
+
+### Cursor
+
+Install from the **Cursor Marketplace** (search **Forgent3D CAD**), or add this repository (`https://github.com/forgent3d/forgent3d-skills`) as a plugin source in Cursor settings.
+
+### OpenAI Codex
+
+```bash
+codex plugin marketplace add forgent3d/forgent3d-skills
+```
+
+Or import `https://github.com/forgent3d/forgent3d-skills` (path `.agents/plugins/marketplace.json`) in Codex workspace settings.
+
+### Gemini CLI
+
+```bash
+gemini extensions install https://github.com/forgent3d/forgent3d-skills
 ```
 
 ## Update
 
-`update` takes the **installed skill name**, not the repo slug, and acts on the
-directory you run it in (add `-g` if you installed globally):
-
-```
+```bash
 npx skills list              # what's installed, and where
 npx skills update forgent3d
 ```
 
-Or point any agent at `skills/forgent3d/SKILL.md` and run its tools with
-`node skills/forgent3d/bin/cad-build <cmd>`.
+Or point any agent directly at `skills/forgent3d/SKILL.md` and run its CLI via `node skills/forgent3d/bin/cad-build <cmd>`.
 
-> These skills are maintained here, by hand. The only thing they depend on from
-> Forgent3D is the `@forgent3d/cad-build` CLI they shell out to.
+## Privacy & Network Behavior
+
+- **Local by default**: `rebuild`, `check`, `knobs`, `print`, `snapshot`, and `export` (`stl` / `3mf` / `glb` / `obj`) run 100% locally in WebAssembly — no source code or geometry leaves your machine.
+- **Zero-upload `.scad` links**: `preview` on a `.scad` (or standalone script) encodes the source in the URL fragment (`#code=...`); nothing is uploaded to Forgent3D servers.
+- **Explicit OAuth for cloud sync**: `preview` on a `model.py` requires signing in via OAuth 2.0 Device Flow (`cad-build login`) and uploads the model exclusively to your own Forgent3D account. Tokens are stored locally (`~/.config/forgent3d/auth.json`, mode `0600`) and can be revoked anytime with `cad-build logout`.
+
+## License
+
+- This skill and plugin manifest repository is licensed under the [MIT License](LICENSE).
+- The runtime CLI package it launches ([`@forgent3d/cad-build`](https://www.npmjs.com/package/@forgent3d/cad-build)) is licensed under FSL-1.1-MIT (with third-party notices for OpenSCAD, OCCT, Manifold, and Pyodide included in the package).
