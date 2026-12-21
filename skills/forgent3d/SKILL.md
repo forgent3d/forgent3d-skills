@@ -1,6 +1,6 @@
 ---
 name: forgent3d
-description: Author or modify a 3D CAD part for Forgent3D with one CLI, cad-build. Two routes, picked from the request and the files present — a parametric model.py in the build123d dialect, built on the bundled wasm kernel, measured (cad-build rebuild / check), rendered (snapshot), exported to STEP/STL/GLB and published as a shareable 3D link (preview); or an OpenSCAD .scad, rendered by the bundled OpenSCAD (rebuild reads bbox, volume and echo()), snapshotted, its Customizer parameters walked (knobs), exported to STL/3MF, and handed off as a link that carries the code and converts it to STEP. Use whenever the task is creating or changing a 3D CAD part or assembly, previewing or converting a .scad, or a model.py in the build123d dialect or a .scad file is present.
+description: Author or modify a 3D CAD part for Forgent3D with one CLI, cad-build. Two routes, picked from the request and the files present — a parametric model.py in the build123d dialect, built on the bundled wasm kernel, measured (cad-build rebuild / check), rendered (snapshot), exported locally as STL/3MF/GLB/OBJ, and uploaded to the user's own Forgent3D account (cad-build login, then preview) — which gives a shareable 3D link and the page that exports exact STEP; or an OpenSCAD .scad, rendered by the bundled OpenSCAD (rebuild reads bbox, volume and echo()), snapshotted, its Customizer parameters walked (knobs), exported to STL/3MF, and handed off as a link that carries the code and converts it to STEP. Use whenever the task is creating or changing a 3D CAD part or assembly, previewing or converting a .scad, or a model.py in the build123d dialect or a .scad file is present.
 ---
 
 # Forgent3D CAD authoring
@@ -10,8 +10,9 @@ right-handed, Z-up.
 
 - **build123d route** — a `model.py` in Forgent3D's build123d + cadkit dialect.
   The kernel builds it as exact B-rep and measures it (bores, faces, walls);
-  STEP comes out of this machine; the product's workspace keeps editing it
-  (sketches, knobs, assemblies, mates, motion).
+  meshes export here, and `preview` puts it in the user's Forgent3D account,
+  where it exports exact STEP and the workspace keeps editing it (sketches,
+  knobs, assemblies, mates, motion).
 - **OpenSCAD route** — a `.scad` the user writes in OpenSCAD. The bundled
   OpenSCAD renders it; you read back bbox, volume and `echo()`, export STL/3MF,
   and hand over a link that carries the code — that page exports STEP.
@@ -32,11 +33,11 @@ Take the first rule that matches:
    [references/openscad.md](references/openscad.md).
 2. A dialect `model.py` is present (it imports from `build123d` / `cadkit`), or
    the request needs an assembly, mates, motion, a fillet or shell by edge
-   selection, a part the product's canvas will edit, measured dimensions, or a
-   STEP from this machine → **build123d route**. Read
+   selection, a part the product's canvas will edit, measured dimensions, or an
+   exact STEP of a designed part → **build123d route**. Read
    [references/build123d.md](references/build123d.md).
-3. Neither → **build123d route** (it measures, exports exact STEP and lands in
-   the workspace).
+3. Neither → **build123d route** (it measures, lands in the user's account and
+   exports exact STEP there).
 
 Then: read exactly that one reference before editing; keep the route for the
 whole task — a `.scad` is never turned into a model.py or the other way round. When
@@ -46,7 +47,7 @@ the one fork here that is worth a question.
 
 | Request | Route |
 | --- | --- |
-| "A bracket with four M4 holes, STEP for the machine shop" | build123d |
+| "A bracket with four M4 holes, STEP for the machine shop" | build123d (STEP from the model page `preview` prints) |
 | "Here is my `gridfinity.scad` — make the bin two units taller" | OpenSCAD |
 | "Convert this OpenSCAD file to STEP" | OpenSCAD (the preview page does the STEP) |
 | "A lid that hinges on this box" | build123d (motion) |
@@ -65,8 +66,11 @@ cad-build rebuild    <file.py | file.scad>                           # build or 
 cad-build check      <file.py> --code '…'                            # probe the built model — build123d route only
 cad-build snapshot   <file> [--view front] [--line N] [--line-art] [--xray]  # orthographic PNG; --line N zooms onto one statement's faces
 cad-build knobs      <file>                                          # every published control built at its extremes
-cad-build export     <file> --format step|stl|3mf|glb|obj            # step: build123d route only
-cad-build preview    <file>                                          # → shareable link
+cad-build export     <file> --format stl|3mf|glb|obj                 # meshes, local and free (no STEP here)
+cad-build whoami                                                     # signed in? which Forgent3D account
+cad-build login      --no-open                                       # sign the user in (prints a URL + code, waits)
+cad-build logout                                                     # forget and revoke the sign-in
+cad-build preview    <file>                                          # model.py: → user's account + links; .scad: → link
 cad-build recipe     <motion|pocket|outline>                         # build123d route references
 cad-build feedback --message '…' <file>                              # report an engine/tool bug
 ```
@@ -77,8 +81,8 @@ cad-build feedback --message '…' <file>                              # report 
 | `check --code` | what your snippet prints against the built model; `def test_*` checks | refused — `echo()` in the file is the probe |
 | `snapshot` | the 2×2 sheet (top / iso / front / right) or one `--view`; `--line-art --xray` dashes hidden edges; `--line N` zooms onto the faces model.py line N built (orange, their hidden edges dashed through, ALONG + ACROSS the feature) and names them in the text | the same, drawn from OpenSCAD's triangles; `color()` shows; no `--line` |
 | `knobs` | every `#@` knob on a constant line, at its extremes: `OK` / `INERT` / `WARNS` / `BROKEN` | every Customizer parameter, re-rendered at its extremes: the same verdicts |
-| `export` | STEP (exact), STL / 3MF / GLB / OBJ, written locally | STL / 3MF / GLB / OBJ from OpenSCAD's own triangles; STEP is the preview page's |
-| `preview` | uploads model.py, the geometry built here, its colours and any `imports/` files: a link with a 3D view and a browser editor | a link that carries the code itself: real OpenSCAD renders it there, parameters live, STEP and STL export |
+| `export` | STL / 3MF / GLB / OBJ, written locally; `--format step` is refused — exact STEP is exported from the model page `preview` prints | STL / 3MF / GLB / OBJ from OpenSCAD's own triangles; STEP is the preview page's |
+| `preview` | **signed in only** (`cad-build login`): uploads model.py, the geometry built here, its colours and any `imports/` files into the user's Forgent3D account; prints `model:` (their editable model — STEP export there) and `preview:` (a shareable 3D view) | no sign-in: a link that carries the code itself — real OpenSCAD renders it there, parameters live, STEP and STL export |
 
 Either way a report is a fingerprint, not a verdict: a clean build means it
 **compiles**; read the numbers against the request, and **look** (`snapshot`)
@@ -120,8 +124,25 @@ to what, the scale of a photographed object).
    an `echo()` on the OpenSCAD route — only when a value decides your next edit.
 6. **Before handing off**: `cad-build knobs` if the file publishes controls and
    fix anything `BROKEN` or `WARNS`. Then `cad-build preview` and hand the user
-   the link; `cad-build export` when they need the file itself. Close with the
-   defaults and forks you settled.
+   the links (build123d route: sign in first — see below); `cad-build export`
+   when they need a mesh file itself. Close with the defaults and forks you settled.
+
+## Signing in (build123d route `preview`)
+
+`preview` of a `model.py` uploads into the **user's own** Forgent3D account, so it
+needs their sign-in; a `.scad` or plain-script preview does not. Run
+`cad-build whoami` first. If it says *Not signed in*, start `cad-build login
+--no-open` **in the background** (it blocks until approved, up to 15 min): it
+prints a URL and an 8-character code at once — give both to the user, ask them
+to open the URL signed in to Forgent3D, check the code matches and press
+Authorize, then wait for the command to exit 0 and run `preview`. Never approve
+on their behalf, and never paste a token anywhere. Denied or expired → say so and
+offer to start again; `FORGENT3D_TOKEN` (a token the user provides) works too.
+
+When the user wants a **STEP** of a build123d part, it comes from Forgent3D web,
+not this machine: `preview`, then point them at the `model:` link — STEP export
+there uses their account's monthly free STEP exports, points, or a Pro plan. Say
+that plainly; don't hunt for a local workaround.
 
 ## Reporting engine/tool bugs
 

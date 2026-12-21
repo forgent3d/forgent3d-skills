@@ -131,29 +131,35 @@ there but degraded (a warning the default does not raise, or a body in pieces);
 knobs: nothing else ever builds a value other than the default. Two knobs at
 their extremes together are not built.
 
-## preview publishes a shareable link
+## preview puts the model in the user's account
 
-`preview` builds the model here, uploads the source, that geometry and its
-colours/materials, and returns a link **anyone can open without signing in**: a
-3D view of the part, and a browser editor where they can turn its `#@` knobs —
-rebuilt in their own browser, **never saved**. To keep an edited copy, the user
-signs in on that page and remixes it into their own account; the copy is theirs
-and this project no longer touches it.
+`preview` needs the user signed in (`cad-build whoami`; if not, `cad-build login
+--no-open` — SKILL.md "Signing in"). It builds the model here, uploads the source,
+that geometry, its colours/materials and the `imports/` files into **the user's own
+Forgent3D account**, and prints two links:
 
-The link is stable across runs: `preview` writes `.forgent3d-preview.json` in the
-project dir, and re-previewing **updates the same link** rather than spawning a new
-one, so a link already sent to someone stays current. That file holds a **secret**
-— it's what authorizes replacing the model behind the link, so gitignore it rather
-than committing it to a public repo. Losing it costs only a new link.
+- `model:` — the model in their account: they edit it there (knobs, sketches,
+  the AI agent) and **export exact STEP** from it.
+- `preview:` — a shareable 3D view **anyone can open without signing in**.
+
+Both are stable across runs: `preview` writes `.forgent3d-preview.json` in the
+project dir, and re-previewing **updates the same model and link in place**, so a
+link already sent to someone stays current. That file names which of the account's
+models this project is — gitignore it rather than committing it to a public repo.
+Losing it costs only a new model. A 401 means the sign-in expired or was revoked:
+`cad-build login` again.
 
 `cad-build` also keeps derived build artifacts in a `.cache/` directory next to
 the source — safe to delete, never edit, gitignore it alongside the preview file.
 
-## export is fully local
+## export writes meshes, locally
 
 `export` runs on the same bundled engine, writes the file next to the source, and
-talks to nothing. Use it whenever the user wants the part itself — STEP into their
-CAD tool, STL or 3MF to print, GLB to open in any glTF viewer.
+talks to nothing — free: STL or 3MF to print, GLB to open in any glTF viewer, OBJ
+for anything else. **It does not write STEP or BREP** (`--format step` exits 1 with
+the way to it): exact STEP comes from Forgent3D web — `preview`, then the `model:`
+page's STEP export (the account's monthly free STEP exports, points, or a Pro
+plan). Tell the user that rather than looking for another route.
 
 ## The source file — the only editable truth
 
@@ -254,8 +260,10 @@ regenerate what is in `imports/`. Then:
   lid, pocket or holder must follow. When the user has both a photo and the
   file, the file wins: a section is exact, a trace is not.
 - `preview` uploads the `imports/` files model.py names along with the geometry,
-  so the link shows the mesh and a remix can rebuild. `export` writes the B-rep
-  only: an imported STEP is in it, a mesh ref is shown, not merged.
+  so the link shows the mesh and the model in the account rebuilds from them. A
+  file already uploaded under that name is never replaced: to change an import,
+  save it under a new name and point model.py at it. `export` writes the solids
+  only: an imported STEP is in them, a mesh ref is shown, not merged.
 
 ## Working from a drawing
 
