@@ -25,7 +25,7 @@ claude plugin install forgent3d@forgent3d
 
 ### Cursor
 
-Install from the **Cursor Marketplace** (search **Forgent3D CAD**), or add this repository (`https://github.com/forgent3d/forgent3d-skills`) as a plugin source in Cursor settings.
+Install from the **Cursor Marketplace** (search **Forgent3D**), or add this repository (`https://github.com/forgent3d/forgent3d-skills`) as a plugin source in Cursor settings.
 
 ### OpenAI Codex
 
@@ -40,6 +40,16 @@ Or import `https://github.com/forgent3d/forgent3d-skills` (path `.agents/plugins
 ```bash
 gemini extensions install https://github.com/forgent3d/forgent3d-skills
 ```
+
+## Sign in (for `model.py` cloud preview & STEP export)
+
+When your agent runs `preview` on a `model.py` for the first time, it automatically starts OAuth login and gives you a link + 8-character code to approve in your browser. You can also sign in ahead of time from any terminal:
+
+```bash
+npx forgent3d login
+```
+
+Credentials are stored locally at `~/.config/forgent3d/auth.json` (`0600`) and shared across agents. Sign out and revoke anytime with `npx forgent3d logout`.
 
 ## Update
 
