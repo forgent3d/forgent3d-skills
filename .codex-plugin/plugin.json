@@ -22,7 +22,7 @@
   ],
   "skills": "./skills/",
   "interface": {
-    "displayName": "Forgent3D CAD",
+    "displayName": "Forgent3D",
     "shortDescription": "Build, measure, render, and export 3D CAD parts (build123d & OpenSCAD) with bundled wasm engines.",
     "developerName": "Forgent3D",
     "category": "Developer Tools",
