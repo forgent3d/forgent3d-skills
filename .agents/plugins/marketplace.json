@@ -1,0 +1,16 @@
+{
+  "name": "forgent3d",
+  "owner": {
+    "name": "Forgent3D",
+    "url": "https://www.forgent3d.com"
+  },
+  "description": "Official Forgent3D plugins for parametric 3D CAD authoring (build123d & OpenSCAD) with bundled wasm engines.",
+  "plugins": [
+    {
+      "name": "forgent3d",
+      "source": "./",
+      "version": "0.6.0",
+      "description": "Parametric 3D CAD authoring and OpenSCAD rendering with bundled wasm engines, local STL/3MF/GLB/OBJ export, and OAuth sync to your Forgent3D account."
+    }
+  ]
+}

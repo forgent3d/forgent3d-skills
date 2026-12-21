@@ -1,0 +1,5 @@
+{
+  "name": "forgent3d",
+  "version": "0.6.0",
+  "description": "Parametric 3D CAD authoring and OpenSCAD rendering for Gemini CLI: build, measure, snapshot, export meshes locally (STL/3MF/GLB/OBJ), and sync via OAuth to your Forgent3D account for interactive 3D preview and exact STEP export."
+}
