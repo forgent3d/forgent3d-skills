@@ -27,6 +27,8 @@ Lets a coding agent (Claude Code / Codex / …) author and modify a 3D CAD part 
 ```
 cad-build rebuild    <file.py | file.scad>                           # build or render, then report
 cad-build check      <file.py> --code '…'                            # probe the built model — build123d route only
+cad-build print      <file.py> [--nozzle 0.4] [--bed 256,256,256]    # FDM print check — build123d route only
+cad-build coupon     <file.py> --body <b> --at x,y,z [--ladder]      # cut a small fit-test 3MF — build123d route only
 cad-build snapshot   <file> [--view front] [--line-art] [--xray]     # orthographic PNG
 cad-build knobs      <file>                                          # every published control built at its extremes
 cad-build export     <file> --format stl|3mf|glb|obj                 # meshes, local and free
@@ -34,6 +36,7 @@ cad-build login      --no-open                                       # sign in: 
 cad-build whoami                                                     # which Forgent3D account preview uploads to
 cad-build logout                                                     # revoke and forget the sign-in
 cad-build preview    <file>                                          # model.py → user's account + links; .scad → link
+cad-build tab        publish <file.html> --slug <id> --title "…"     # attach an interactive HTML tab beside the uploaded model
 cad-build recipe     <motion|pocket|outline>                         # build123d route references
 cad-build feedback --message '…' <file>                              # report an engine/tool bug
 ```
@@ -42,9 +45,10 @@ The OpenSCAD route, the `imports/` handling on the build123d route (`import_cad`
 `mesh_bounds`, `mesh_section`, the imports upload in `preview`) and `.scad` input in
 general need `@forgent3d/cad-build` **0.4.0 or later**; `login` / `whoami` / `logout`,
 the signed-in `preview` and the mesh-only `export` need **0.6.0 or later** (from 0.6.0 STEP
-is exported on Forgent3D web, not by the CLI). SKILL.md uses commands and flags
-of the current CLI; the launcher always asks npx for `@latest`, so a new CLI must be
-**published before** skill text that relies on it is pushed.
+is exported on Forgent3D web, not by the CLI); `coupon`, `tab publish`, multi-file `.py`
+uploads, `print_settings` 3MF metadata and mesh-body print checks need **0.7.0 or later**.
+SKILL.md uses commands and flags of the current CLI; the launcher always asks npx for
+`@latest`, so a new CLI must be **published before** skill text that relies on it is pushed.
 
 ## Local build (an engine not yet on npm)
 

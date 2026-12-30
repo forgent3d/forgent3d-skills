@@ -77,13 +77,13 @@ with BuildSketch(Plane.XY) as profile:  #@ Base outline
 The **same** marker on a module-level constant definition declares a public
 knob — one field of this model's generator panel. The host decides what the keys
 mean: on an operation line the pairs are `<param>=<constant>` bindings, on a
-constant line they are the four reserved keys `range` / `step` / `choices` /
-`group`. A helper parameter named `step` keeps reading as a binding.
+constant line they are the five reserved keys `range` / `step` / `choices` /
+`group` / `when`. A helper parameter named `step` keeps reading as a binding.
 
 The control is the `#@` comment on the constant's **own definition line, and
-nothing else**. Never write a metadata dict, a schema, a `PUBLIC_PARAMS` table or
-a `design_param` wrapper to describe one: that is a second source of truth and it
-goes stale the first time someone edits the value.
+nothing else**. Never write a metadata dict, a schema, or a `PUBLIC_PARAMS`
+table to describe one: that is a second source of truth and it goes stale the
+first time someone edits the value.
 
 ~~~python
 WALL  = 2.0     #@ Wall thickness (mm) range=1.2..4 step=0.2
@@ -96,13 +96,13 @@ CLEAR = 0.2     # no #@ — internal, not published
 ~~~
 
 - The label is the text before the first `key=value`; a trailing `(mm)` is its
-  unit. The four keys are `range=<min>..<max>`, `step=`, `choices=a,b,c` and
-  `group=`. There is **no `type=`**: a number literal is a slider, `True`/`False`
-  a switch, a string a dropdown or a text box. The type is a fact already written
-  in the code; declaring it twice is a second source that rots.
+  unit. The five keys are `range=<min>..<max>`, `step=`, `choices=a,b,c`,
+  `group=` and `when=`. There is **no `type=`**: a number literal is a slider,
+  `True`/`False` a switch, a string a dropdown or a text box. The type is a fact
+  already written in the code; declaring it twice is a second source that rots.
 - The constant must be a plain **literal** at its definition. `WALL = STOCK - 2 *
   CLEAR` cannot be a control — hoist the literal first. A `#@` on anything else is
-  dropped, never wrapped in `design_param`.
+  dropped.
 - A dropdown's options come from the lookup **table** the constant indexes
   (`CELL_SIZES[CELL]` above), so there is nothing to keep in sync; `choices=` is
   only for a string with no such table. The option value **is** its display
@@ -130,9 +130,14 @@ CLEAR = 0.2     # no #@ — internal, not published
   build there) or `WARNS` (builds, but degraded — a pocket past the face, a
   capped fillet). A knob with no `range=` still gets a slider with a derived
   range, and `knobs` tests that one too.
+- `when=` shows a control only while another control has a value that makes it
+  matter: `HINGE = "Pin"  #@ Hinge when=LID=hinged`. Forms: `KEY=a|b`,
+  `KEY!=a|b`, `KEY`, `!KEY`, `KEY>n`, `KEY>=n`, `KEY<n`, `KEY<=n`; comma inside
+  one `when=` means OR; multiple `when=` must all hold. It only hides the UI
+  field — do not read a hidden knob in branches where it does not apply.
 - Prefer a slider to a dropdown. A number can be sampled; every dropdown option is
   a geometry branch, and options **multiply** — three dropdowns of four options
   each is 64 combinations to stand behind.
-- Engraved text (a string knob feeding `Text()`) is limited to the bundled font:
-  printable ASCII plus a few symbols, **no CJK**. Do not offer a text knob for
-  lettering that has to be Chinese.
+- Engraved text (a string knob feeding `Text()`) uses bundled DejaVu Sans plus
+  `Noto Sans CJK SC` from the engine's font library, so ASCII and CJK
+  (Chinese / Japanese / Korean) lettering both work.

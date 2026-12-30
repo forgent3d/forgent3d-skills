@@ -22,29 +22,17 @@ cut severed a boss). Every `warning` in `diagnostics` is real:
   not appear.
 - `unused-variable`, `seam-embedded`, `pocket-*` and the rest say what they mean —
   read them; a dimension that never reaches the geometry is usually a typo.
-- `spec-unbuilt` — a `# stated:` constant (a number the request gave) that nothing
-  reads: that requirement is not built. Wire it into the feature it sizes.
-
-The `spec` block holds every `# stated:` constant against the two face censuses,
-through the value traces (which call each constant reached, and what the
-argument came out as): a radius fed to `Cylinder` / `Circle` / `Hole` is looked
-up in the cylinder census, a side or `extrude` amount fed to `Box` / `Rectangle` /
-`extrude` is looked up as a pair of planar faces that far apart. Each line is a
-fact: `found r4.5 Z ×2 @ x0 y0`, `NOT in the cylinder census`, `reaches no
-geometry call — not built`, or `used by Pos@L14 (not a census dimension)`. A
-stated value the solid does not show is a lead to **measure** (`check --code`
-with `measure.cylinders` / `measure.span`), never to explain away: a later boolean
-may have consumed it, or the cutter may have missed the part.
 
 ## check --code: a throwaway probe against the built model
 
 `check --code '…'` (or `--code-stdin`) builds the model, then runs your snippet
 as if appended to the source: every top-level name — bodies, intermediate
-locals, dimension constants, `model` — is in scope, and so is cadkit's `measure`.
+locals, dimension constants, `model` — is in scope, plus `cadkit.measure`
+(`help(measure)` prints every reader and field), `numpy`, and `manifold3d`.
 Top-level statements run first; then every top-level `def test_*` runs in
 definition order, each isolated, so one failure reports and the rest still run.
-`assert` is allowed here and **only** here (the model source still rejects it); a
-bare `assert cond` reports its own source text when it fails.
+`assert` is allowed here and in `model.py`; a bare `assert cond` reports its own
+source text when it fails.
 
 **Isolate before you iterate.** Once the same operation has failed twice, or you
 are unsure how an API behaves, stop editing the model and rebuild just that step
@@ -110,14 +98,38 @@ as its own `def test_*`: the runner isolates them, so one wrong API guess fails
 only that check instead of the whole batch. Assert against the **built**
 geometry — asserting a constant against itself proves nothing.
 
-Deferred `*_feature` results (shell, fillet, pocket) are applied before the
-snippet runs, so measure through the Body (`body.geometry`) or the model — an
-intermediate local still holds the pre-feature shape.
+Deferred `pocket_feature` results are applied before the snippet runs, so
+measure through the Body (`body.geometry`) or `model` — an intermediate local
+still holds the pre-feature shape.
 
 **Snippets are never saved, and that is the point.** Don't write a test file
 into the user's project, and don't leave probe scaffolding behind: the source
 file is the only artifact this skill produces. Real changes go in the model
 source.
+
+## print and coupon: FDM print check and fit-test pieces
+
+`cad-build print [--nozzle 0.4] [--bed 256,256,256] [--down <body>=x,y,z]`
+runs the same FDM print check as the model page's print panel:
+
+- **WILL NOT PRINT** (exits 1): off the bed, floating pieces, walls thinner than
+  one line, floors/ceilings thinner than one layer.
+- **TO LOOK AT**: walls under two lines, unbridged overhangs past 45°, hole/pin
+  clearance under 0.1 mm, holes under 2.5 lines, centre of mass outside bed
+  support, tall parts (≥ 30 mm) with under 100 mm² bed contact.
+- Each body's line also reports bed contact, centre of mass and approximate PLA
+  weight (15% and 40% infill).
+- Mesh bodies (`import_mesh`, `manifold3d`) are checked on their triangles and
+  sliced layers (floating pieces, unclosed contours, overhangs, walls/floors);
+  their hole sizes and fits are **not** checked — measure those in
+  `cad-build check` with `numpy` on `cadkit.to_manifold(<body>).to_mesh()` or
+  `.slice(z)`.
+
+`cad-build coupon --body <name> --at <x,y,z> [--other <name>] [--margin 9] [--ladder] [-o fit-test.3mf]`
+cuts a small printable 3MF test piece around a fit, pocket or slot (in that
+body's `model.py` coordinates) so the user can test tolerances before printing
+the whole part. `--other` cuts the mating body in the same box; `--ladder` makes
+a round hole of a solid body in three sizes (−0.1 mm, nominal, +0.1 mm).
 
 ## knobs: does every published control survive its range?
 
@@ -134,9 +146,10 @@ their extremes together are not built.
 ## preview puts the model in the user's account
 
 `preview` needs the user signed in (`cad-build whoami`; if not, `cad-build login
---no-open` — SKILL.md "Signing in"). It builds the model here, uploads the source,
-that geometry, its colours/materials and the `imports/` files into **the user's own
-Forgent3D account**, and prints two links:
+--no-open` — SKILL.md "Signing in"). It builds the model here, uploads `model.py`
+(along with any `.py` modules it imports), that geometry, its colours/materials
+and the `imports/` files into **the user's own Forgent3D account**, and prints
+two links:
 
 - `model:` — the model in their account: they edit it there (knobs, sketches,
   the AI agent) and **export exact STEP** from it.
@@ -151,6 +164,25 @@ Losing it costs only a new model. A 401 means the sign-in expired or was revoked
 
 `cad-build` also keeps derived build artifacts in a `.cache/` directory next to
 the source — safe to delete, never edit, gitignore it alongside the preview file.
+
+## tab publish: interactive HTML tabs beside the 3D view
+
+After `cad-build preview`, you can attach a self-contained HTML page as an
+interactive tab beside the 3D view (an interactive demo, assembly guide, BOM /
+estimator, or strength report — up to 8 tabs per model):
+
+```
+cad-build tab publish <file.html> --slug <id> --title "<label>" [--kind demo|build|estimate|strength] [--live]
+```
+
+Run **`cad-build help tab` first** before writing the HTML — it documents the
+full-canvas layout, mobile `@media (max-width: 640px)` stacking, `f3d-*` theme
+classes/CSS variables (light & dark mode), `window.forgent` API (`THREE`,
+`OrbitControls`, `loadThreeBodies()`, `getModel()`, `onModelUpdate()`,
+`themeColor()`, `savedState` / `saveState()`), and the no-network sandbox rules
+(all scripts/styles inline, no external `<script src>` or ES imports). Publishing
+the same `--slug` replaces that tab in place; a model already in the public
+library requires `--live`.
 
 ## export writes meshes, locally
 
@@ -236,34 +268,84 @@ model = Model(bodies=[plate])
   across bodies, and it only sees the pose the source writes — a part that must
   **move** needs the `motion` recipe.
 
+- **Multi-file Python projects.** `model.py` can statically import other `.py`
+  files in the project (`from parts.arm import make_arm`); `preview` uploads
+  every imported module automatically. Entry, `model`, `#@` annotations and
+  the assembly managed block stay in `model.py`.
+- **Printing & BOM metadata on `Body`.**
+  - Bought hardware (bearing, insert, screw, magnet): `Body(..., purchased="<BOM line>")`.
+  - Multi-colour flush inlay printed as one unit: cut the inlay out of the base,
+    make it a separate `Body` in its own colour, and give both the same
+    `print_group="<name>"`.
+  - Per-object slicer settings in exported 3MF (Bambu Studio, OrcaSlicer,
+    PrusaSlicer): `Body(..., print_settings={"walls": 3, "infill": 40, "supports": False})`
+    (every key optional).
+- **3D path sweeps, `bd_warehouse`, `Text()`, and CadQuery 2.8.**
+  - Along a 3D polyline with rounded bends: `cadkit.tube_along(points, diameter, bend=...)`
+    makes a round bar or bore; `cadkit.sweep_along(section, points, out=..., bend=...)`
+    carries a 2D section keeping its local +Y toward `out` around every bend.
+  - `bd_warehouse` is vendored and loads automatically when imported.
+  - `Text()` uses bundled DejaVu Sans plus `Noto Sans CJK SC` from the font
+    library for Chinese, Japanese and Korean (no system font search needed).
+  - **CadQuery 2.8** runs natively as-is: a `model.py` that imports `cadquery`
+    uses standard Workplane chains and passes the Workplane/shape to
+    `Body("<name>", geometry=...)` in `model = Model(bodies=[...])`. A plain
+    standalone `.py` script (not named `model.py` and without `cadkit`) previews
+    as a code link (`/build123d#code=…` or `/cadquery#code=…`) with no upload.
+
+## Meshes & hybrid modeling
+
+A `Body` can hold a triangle mesh as well as a B-rep solid, and one `model.py`
+can mix both:
+
+- **`import manifold3d` (with `numpy`)** runs inside the engine itself (in
+  `model.py` and imported `.py` modules): a `Manifold` is valid as `Body(geometry=...)`
+  and as a `mesh_*` operand, and `cadkit.to_manifold(shape)` converts a build123d
+  solid into one. Geometry built this way stays live, editable Python driven by
+  `model.py`'s constants and `#@` knobs.
+- **`cadkit.import_mesh("imports/<file>")`** loads an STL, 3MF or GLB as a real
+  `Body` geometry in the file's coordinates.
+- **Mesh booleans:** `mesh_cut`, `mesh_union`, `mesh_intersect` combine a mesh
+  (always the first operand) with build123d solids or other meshes (or `-`, `+`,
+  `&` on a cadkit `Mesh`; two `Manifold`s intersect with `^`). Transform a `Mesh`
+  with `.moved(loc)`, `.scaled(factor_or_xyz)`, `.mirror(Plane.YZ)`. Booleans
+  require a closed mesh; the result stays a mesh (no B-rep faces to select or
+  fillet).
+
 ## Files the user hands you
 
-A STEP, BREP or STL the user gives you is a **build input**, not something to
-redraw: copy it to `imports/<name>.<ext>` beside the source file (a plain name,
-one level deep), reference it by that relative path, and never edit or
-regenerate what is in `imports/`. Then:
+A STEP, BREP, STL, 3MF or GLB the user gives you is a **build input**, not
+something to redraw: copy it to `imports/<name>.<ext>` beside the source file (a
+plain name, one level deep), reference it by that relative path, and never edit
+or regenerate what is in `imports/`. Then:
 
 - **STEP / BREP** — `cadkit.import_cad("imports/<file>")` returns real solid
   geometry: select its faces, `safe_fillet` / `safe_chamfer` its edges, cut, fuse,
   mate and measure it like a part you built; the rebuild censuses read its
-  bores and faces too. A multi-solid file comes back as a Compound — assign it to
-  one Body as it is, or split it with `.solids()` and name the pieces. A big STEP
-  is parsed on every build (a 7 MB board takes about ten seconds).
-- **STL** — a triangle mesh: it takes no booleans, and the censuses and `measure`
-  do not see it. `MeshRef(file="imports/<file>", transform=Transform(pos=…))`
-  under `Assembly(mesh_refs={…})` in the managed block shows it (`pos` is where
-  its bounding-box centre lands); the report lists it under `mesh refs`. To build
-  AROUND it, read it: `cadkit.mesh_bounds(path)` gives `(lo, hi)`, and
-  `cadkit.mesh_section(path, z=None, tol=0.05)` gives the closed outline Wire(s)
-  of the cut at z (default mid-height), largest first —
+  bores and faces too. `cadkit.remove_faces(part, at=[(x, y, z), …])` cleanly
+  removes a feature (slot, pocket, hole, boss) by naming a point on each of its
+  faces. A multi-solid file comes back as a Compound — assign it to one Body as
+  it is, or split it with `.solids()` and name the pieces. A big STEP is parsed
+  on every build (a 7 MB board takes about ten seconds).
+- **STL / 3MF / GLB** — load as a printable/booleanable mesh body with
+  `cadkit.import_mesh("imports/<file>")` (and combine with solids via
+  `mesh_cut` / `mesh_union` / `mesh_intersect`), OR place as a visual-only
+  reference via `MeshRef(file="imports/<file>", transform=Transform(pos=…))`
+  under `Assembly(mesh_refs={…})` in the managed block (`pos` is where its
+  bounding-box centre lands; listed under `mesh refs`, not exported as a body).
+  To build **around** a mesh, read it: `cadkit.mesh_bounds(path)` gives
+  `(lo, hi)`, `cadkit.mesh_section(path, z=None, tol=0.05)` gives the closed
+  outline Wire(s) at `z` (default mid-height), largest first —
   `offset(make_face(outline), amount=clearance)` is the exact perimeter a tray,
-  lid, pocket or holder must follow. When the user has both a photo and the
-  file, the file wins: a section is exact, a trace is not.
-- `preview` uploads the `imports/` files model.py names along with the geometry,
-  so the link shows the mesh and the model in the account rebuilds from them. A
-  file already uploaded under that name is never replaced: to change an import,
-  save it under a new name and point model.py at it. `export` writes the solids
-  only: an imported STEP is in them, a mesh ref is shown, not merged.
+  lid, pocket or holder must follow — and `cadkit.mesh_deviation(shape, path)`
+  (in `cad-build check`) compares a solid against the mesh. When the user has
+  both a photo and the file, the file wins: a section is exact, a trace is not.
+- `preview` uploads the `imports/` files `model.py` (and its modules) name along
+  with the geometry, so the link shows the mesh and the model in the account
+  rebuilds from them. A file already uploaded under that name is never replaced:
+  to change an import, save it under a new name and point `model.py` at it.
+  `export` writes every `Body` (solids and `import_mesh`/`Manifold` mesh bodies);
+  a `MeshRef` is visual reference only and is not merged into exports.
 
 ## Working from a drawing
 
