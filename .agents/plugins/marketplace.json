@@ -9,7 +9,7 @@
     {
       "name": "forgent3d",
       "source": "./",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "description": "Parametric 3D CAD authoring and OpenSCAD rendering with bundled wasm engines, local STL/3MF/GLB/OBJ export, and OAuth sync to your Forgent3D account."
     }
   ]

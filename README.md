@@ -5,7 +5,7 @@ Official Forgent3D plugin and [agent skill](https://skills.sh) for parametric 3D
 ## What it does
 
 - **[forgent3d](skills/forgent3d/)** — author, measure, inspect, and export 3D CAD parts with one CLI (`@forgent3d/cad-build`, bundled Pyodide + OCCT + OpenSCAD wasm — no Python, OpenSCAD, or OCCT install required).
-  - **build123d route (`model.py`)**: exact B-rep build & dimension report (`rebuild`), assertion probes (`check`), orthographic & feature-zoom PNG renders (`snapshot`), parametric range checks (`knobs`), free local mesh export (`STL` / `3MF` / `GLB` / `OBJ`), and OAuth-authenticated upload (`login` + `preview`) into your own Forgent3D account for interactive 3D preview, browser editing, and exact STEP export.
+  - **build123d route (`model.py`)**: exact B-rep & hybrid mesh (`manifold3d` / `import_mesh`) build & dimension report (`rebuild`), assertion probes (`check`), FDM printability checks (`print`) & fit-test pieces (`coupon`), orthographic & feature-zoom PNG renders (`snapshot`), parametric range checks (`knobs`), free local mesh export (`STL` / `3MF` / `GLB` / `OBJ`), and OAuth-authenticated upload (`login` + `preview`, plus interactive HTML tabs via `tab publish`) into your own Forgent3D account for interactive 3D preview, browser editing, and exact STEP export. Also runs CadQuery 2.8 natively.
   - **OpenSCAD route (`.scad`)**: native OpenSCAD wasm rendering (`rebuild`), Customizer range checks (`knobs`), orthographic snapshots, local `STL` / `3MF` / `GLB` / `OBJ` export, and zero-upload `/scad#code=...` links for live Customizer sliders and exact B-rep STEP conversion.
 
 ## Install
@@ -62,9 +62,9 @@ Or point any agent directly at `skills/forgent3d/SKILL.md` and run its CLI via `
 
 ## Privacy & Network Behavior
 
-- **Local by default**: `rebuild`, `check`, `knobs`, `print`, `snapshot`, and `export` (`stl` / `3mf` / `glb` / `obj`) run 100% locally in WebAssembly — no source code or geometry leaves your machine.
+- **Local by default**: `rebuild`, `check`, `knobs`, `print`, `coupon`, `snapshot`, and `export` (`stl` / `3mf` / `glb` / `obj`) run 100% locally in WebAssembly — no source code or geometry leaves your machine.
 - **Zero-upload `.scad` links**: `preview` on a `.scad` (or standalone script) encodes the source in the URL fragment (`#code=...`); nothing is uploaded to Forgent3D servers.
-- **Explicit OAuth for cloud sync**: `preview` on a `model.py` requires signing in via OAuth 2.0 Device Flow (`cad-build login`) and uploads the model exclusively to your own Forgent3D account. Tokens are stored locally (`~/.config/forgent3d/auth.json`, mode `0600`) and can be revoked anytime with `cad-build logout`.
+- **Explicit OAuth for cloud sync**: `preview` and `tab publish` on a `model.py` require signing in via OAuth 2.0 Device Flow (`cad-build login`) and upload exclusively to your own Forgent3D account. Tokens are stored locally (`~/.config/forgent3d/auth.json`, mode `0600`) and can be revoked anytime with `cad-build logout`.
 
 ## License
 
