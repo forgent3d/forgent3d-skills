@@ -143,7 +143,12 @@ there but degraded (a warning the default does not raise, or a body in pieces);
 knobs: nothing else ever builds a value other than the default. Two knobs at
 their extremes together are not built.
 
-## preview puts the model in the user's account
+## serve shows it locally; preview puts it in the user's account
+
+`serve` (SKILL.md, "The local page") is the default way to show the user a model:
+no sign-in, live, with its knobs and `tabs/*.html`. Use `preview` when they want
+a link others can open, or an exact STEP.
+
 
 `preview` needs the user signed in (`cad-build whoami`; if not, `cad-build login
 --no-open` — SKILL.md "Signing in"). It builds the model here, uploads `model.py`
@@ -166,6 +171,9 @@ Losing it costs only a new model. A 401 means the sign-in expired or was revoked
 the source — safe to delete, never edit, gitignore it alongside the preview file.
 
 ## tab publish: interactive HTML tabs beside the 3D view
+
+Write pages to `tabs/<name>.html` and check them on the `serve` page first: same
+sandbox, same `window.forgent`.
 
 After `cad-build preview`, you can attach a self-contained HTML page as an
 interactive tab beside the 3D view (an interactive demo, assembly guide, BOM /

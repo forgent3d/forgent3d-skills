@@ -1,6 +1,6 @@
 ---
 name: forgent3d
-description: Author or modify a 3D CAD part for Forgent3D with one CLI, cad-build. Two routes, picked from the request and the files present — a parametric model.py (build123d + cadkit, optional manifold3d meshes or CadQuery 2.8), built on the bundled wasm kernel, measured (rebuild / check), print-checked (print / coupon), rendered (snapshot), exported locally as STL/3MF/GLB/OBJ, and uploaded to the user's own Forgent3D account (login, then preview, plus interactive HTML tabs via tab publish) — which gives a shareable 3D link and the page that exports exact STEP; or an OpenSCAD .scad, rendered by the bundled OpenSCAD (rebuild reads bbox, volume and echo()), snapshotted, its Customizer parameters walked (knobs), exported to STL/3MF, and handed off as a link that carries the code and converts it to STEP. Use whenever the task is creating or changing a 3D CAD part or assembly, previewing or converting a .scad, or a model.py / .scad file is present.
+description: Author or modify a 3D CAD part for Forgent3D with one CLI, cad-build. Two routes, picked from the request and the files present — a parametric model.py (build123d + cadkit, optional manifold3d meshes or CadQuery 2.8), built on the bundled wasm kernel, measured (rebuild / check), print-checked (print / coupon), rendered (snapshot), exported locally as STL/3MF/GLB/OBJ, shown live on a local page with sliders and interactive HTML tabs (serve, no sign-in), and on request uploaded to the user's own Forgent3D account (login, preview, tab publish) for a shareable 3D link and exact STEP export; or an OpenSCAD .scad, rendered by the bundled OpenSCAD (rebuild reads bbox, volume and echo()), snapshotted, its Customizer parameters walked (knobs), exported to STL/3MF, and handed off as a link that carries the code and converts it to STEP. Use whenever the task is creating or changing a 3D CAD part or assembly, previewing or converting a .scad, or a model.py / .scad file is present.
 ---
 
 # Forgent3D CAD authoring
@@ -12,12 +12,14 @@ right-handed, Z-up.
   Forgent3D's build123d + cadkit environment (with in-engine `manifold3d` meshes
   and native CadQuery 2.8 support). The kernel builds exact B-rep and hybrid
   mesh bodies, measures them (bores, faces, walls) and checks FDM printability;
-  meshes export locally, and `preview` puts the model in the user's Forgent3D
-  account, where it exports exact STEP, hosts interactive tabs (`tab publish`),
-  and keeps being edited (sketches, knobs, assemblies, mates, motion).
+  meshes export locally, and `serve` shows the model on a local page, live, with
+  your interactive HTML tabs beside it. `preview` puts it in the user's Forgent3D
+  account, where it exports exact STEP and keeps being edited (sketches, knobs,
+  assemblies, mates, motion).
 - **OpenSCAD route** — a `.scad` the user writes in OpenSCAD. The bundled
   OpenSCAD renders it; you read back bbox, volume and `echo()`, export STL/3MF,
-  and hand over a link that carries the code — that page exports STEP.
+  and show it on the same local page (`serve`). `preview` makes a link that
+  carries the code — that page exports STEP.
 
 - **Modeling or modification request** → pick the route, edit the source,
   verify the build.
@@ -71,6 +73,8 @@ cad-build coupon     <file.py> --body <b> --at x,y,z [--ladder]      # cut a sma
 cad-build snapshot   <file> [--view front] [--line N] [--line-art] [--xray]  # orthographic PNG; --line N zooms onto one statement's faces
 cad-build knobs      <file>                                          # every published control built at its extremes
 cad-build export     <file> --format stl|3mf|glb|obj                 # meshes, local and free (no STEP here)
+cad-build serve      [file | folder] [--tab <file.html>]             # live local page: 3D, sliders, tabs/*.html — no sign-in, returns at once
+cad-build serve      status | stop [--all]                           # what is running; end it
 cad-build whoami                                                     # signed in? which Forgent3D account
 cad-build login      --no-open                                       # sign the user in (prints a URL + code, waits)
 cad-build logout                                                     # forget and revoke the sign-in
@@ -89,6 +93,7 @@ cad-build feedback --message '…' <file>                              # report 
 | `snapshot` | the 2×2 sheet (top / iso / front / right) or one `--view`; `--line-art --xray` dashes hidden edges; `--line N` zooms onto the faces model.py line N built (orange, their hidden edges dashed through, ALONG + ACROSS the feature) and names them in the text | the same, drawn from OpenSCAD's triangles; `color()` shows; no `--line` |
 | `knobs` | every `#@` knob on a constant line, at its extremes: `OK` / `INERT` / `WARNS` / `BROKEN` | every Customizer parameter, re-rendered at its extremes: the same verdicts |
 | `export` | STL / 3MF / GLB / OBJ, written locally (3MF carries `color`, `print_group` and `print_settings`); `--format step` is refused — exact STEP is exported from the model page `preview` prints | STL / 3MF / GLB / OBJ from OpenSCAD's own triangles; STEP is the preview page's |
+| `serve` | a local page at `http://127.0.0.1:<port>`: the model live, `#@` knobs as controls, joints to drag, the project's `tabs/*.html` as tabs, mesh export, a Publish button. Nothing is uploaded | the same page with the Customizer parameters; no tabs |
 | `preview` | **signed in only** (`cad-build login`): uploads `model.py` (with its imported `.py` modules), the geometry built here, its colours and any `imports/` files into the user's Forgent3D account; prints `model:` (their editable model — STEP export there) and `preview:` (a shareable 3D view) | no sign-in: a link that carries the code itself — real OpenSCAD renders it there, parameters live, STEP and STL export |
 | `tab publish` | attaches a self-contained HTML tab beside the uploaded model (run `cad-build help tab` first for layout, `f3d-*` theme and `window.forgent` API; `--live` for public models) | refused — OpenSCAD pages have no tabs |
 
@@ -133,14 +138,44 @@ to what, the scale of a photographed object).
 6. **Before handing off**: run `cad-build print` when the part is for FDM 3D
    printing (and `cad-build coupon` when the user wants a small fit-test 3MF
    first), and `cad-build knobs` if the file publishes controls — fix anything
-   `BROKEN` or `WARNS`. Then `cad-build preview` and hand the user the links
-   (build123d route: sign in first — see below), `cad-build tab publish` if you
-   authored an interactive HTML tab for the model, and `cad-build export` when
-   they need a mesh file itself. Close with the defaults and forks you settled.
+   `BROKEN` or `WARNS`.
+7. **Hand it over locally: `cad-build serve <file>`**, and give the user the
+   `http://127.0.0.1:<port>` it prints. No sign-in, nothing uploaded; the page
+   follows every later edit, so serve once and keep working. Add `cad-build
+   export` when they need a mesh file itself. Close with the defaults and forks
+   you settled.
+8. **Go online only when asked** for a link others can open, or an exact STEP:
+   `cad-build preview` (build123d route: sign in first — see below), then
+   `cad-build tab publish` for each interactive page. The user can also press
+   *Publish & Share* on the local page, which does the same.
 
-## Signing in (build123d route `preview`)
+## The local page (`serve`)
 
-`preview` of a `model.py` uploads into the **user's own** Forgent3D account, so it
+`serve` starts a server in the background and returns at once with its address;
+never run it in a way that waits for it, and never kill it to "free" the
+terminal. Running it again for the same folder prints the same address. While it
+runs, your own `rebuild` / `check` / `snapshot` / … of that project use its warm
+engine: same output, much sooner — so on a longer task start it **early**.
+
+The address works on the machine you run on. If the user is elsewhere (a remote
+or cloud sandbox), say so and offer `preview` instead.
+
+Values the user moves on the page stay on the page until they press *Save to
+file*, which rewrites those literals in the source. Read the file again before
+you edit it.
+
+**Interactive pages** (a playable demo, assembly steps, an estimate — build123d
+route only): write one self-contained HTML file per page to
+`tabs/<name>.html` beside `model.py`. It appears as a tab, its `<title>` the
+label, and reloads when you change it. Run `cad-build help tab` before writing
+one: the page has no network, three.js and the built model come from
+`window.forgent`, `f3d-*` classes give it the app's look. It runs in the same
+sandbox as online, so a page that works here is published unchanged. `serve`
+prints a `problem:` line for a page that would be refused.
+
+## Signing in (only for `preview` and `tab publish`)
+
+Nothing local needs it. `preview` of a `model.py` uploads into the **user's own** Forgent3D account, so it
 needs their sign-in; a `.scad` or plain-script preview does not. Run
 `cad-build whoami` first. If it says *Not signed in*, start `cad-build login
 --no-open` **in the background** (it blocks until approved, up to 15 min): it
