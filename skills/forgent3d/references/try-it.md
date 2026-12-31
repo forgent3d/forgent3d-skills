@@ -42,6 +42,7 @@ Light/dark mode follows the user's switch automatically when you use `f3d-*` cla
 | `THREE`, `OrbitControls` | Bundled three.js; world is mm, Z-up |
 | `await loadThreeBodies()` | `{ [bodyName]: THREE.Group }` — built model meshes in assembled pose |
 | `await getModel()` | `{ title, bbox, bodies: [{ name, color, material, purchased, bbox, positions, indices }], joints: [{ id, kind, moveBody, refBody, origin, axis, limits }], params: { [NAME]: { value, min, max, label } }, print?: { errors, warnings, findings } }`. `print` is **optional**. On `cad-build serve` it is the print check of the build on screen and arrives a moment after the model (`onModelUpdate` fires a second time); online it is there once the user has run the print check. While it is missing, say the check is pending, never that the part prints |
+| `params` holds **numbers only** | a switch or dropdown knob is not in it: read what it did from the built mesh (`bodies`) |
 | `onModelUpdate(cb)` | Fires when the user changes a `#@` knob or `model.py` rebuilds — re-fetch bodies/model |
 | `themeColor(name)` / `onThemeChange(cb)` | Read `"#rrggbb"` theme colors for Three.js materials/grids and react to theme switches |
 | `savedState` / `saveState(v)` | Persist user choices across reload/tab switches (JSON <= 8 KiB) |

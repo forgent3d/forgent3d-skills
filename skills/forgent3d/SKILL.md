@@ -72,7 +72,7 @@ cad-build print      <file.py> [--nozzle 0.4] [--bed 256,256,256]    # FDM print
 cad-build coupon     <file.py> --body <b> --at x,y,z [--ladder]      # cut a small printable fit-test 3MF — build123d route
 cad-build snapshot   <file> [--view front] [--line N] [--line-art] [--xray]  # orthographic PNG; --line N zooms onto one statement's faces
 cad-build knobs      <file>                                          # every published control built at its extremes
-cad-build export     <file> --format stl|3mf|glb|obj                 # meshes, local and free (no STEP here)
+cad-build export     <file> --format stl|3mf|glb|obj [--plate]       # meshes, local and free (no STEP here); --plate: parts laid out to print
 cad-build serve      [file | folder] [--tab <file.html>]             # live local page: 3D, sliders, tabs/*.html — no sign-in, returns at once
 cad-build serve      status | stop [--all]                           # what is running; end it
 cad-build whoami                                                     # signed in? which Forgent3D account
@@ -92,7 +92,7 @@ cad-build feedback --message '…' <file>                              # report 
 | `coupon` | cuts a small printable 3MF test piece around a point or box (`--ladder` for -0.1 / 0 / +0.1 mm round holes) | refused |
 | `snapshot` | the 2×2 sheet (top / iso / front / right) or one `--view`; `--line-art --xray` dashes hidden edges; `--line N` zooms onto the faces model.py line N built (orange, their hidden edges dashed through, ALONG + ACROSS the feature) and names them in the text | the same, drawn from OpenSCAD's triangles; `color()` shows; no `--line` |
 | `knobs` | every `#@` knob on a constant line, at its extremes: `OK` / `INERT` / `WARNS` / `BROKEN` | every Customizer parameter, re-rendered at its extremes: the same verdicts |
-| `export` | STL / 3MF / GLB / OBJ, written locally (3MF carries `color`, `print_group` and `print_settings`); `--format step` is refused — exact STEP is exported from the model page `preview` prints | STL / 3MF / GLB / OBJ from OpenSCAD's own triangles; STEP is the preview page's |
+| `export` | STL / 3MF / GLB / OBJ, written locally. More than one part to print → `--format 3mf --plate`: each part on the side it prints on, set apart, bought parts left out; without it they lie assembled, inside one another (3MF carries `color`, `print_group` and `print_settings`); `--format step` is refused — exact STEP is exported from the model page `preview` prints | STL / 3MF / GLB / OBJ from OpenSCAD's own triangles; STEP is the preview page's |
 | `serve` | a local page at `http://127.0.0.1:<port>`: the model live, `#@` knobs as controls, joints to drag, the project's `tabs/*.html` as tabs, mesh export, a Publish button. Nothing is uploaded | the same page with the Customizer parameters; no tabs |
 | `preview` | **signed in only** (`cad-build login`): uploads `model.py` (with its imported `.py` modules), the geometry built here, its colours and any `imports/` files into the user's Forgent3D account; prints `model:` (their editable model — STEP export there) and `preview:` (a shareable 3D view) | no sign-in: a link that carries the code itself — real OpenSCAD renders it there, parameters live, STEP and STL export |
 | `tab publish` | attaches a self-contained HTML tab beside the uploaded model (run `cad-build help tab` first for layout, `f3d-*` theme and `window.forgent` API; `--live` for public models) | refused — OpenSCAD pages have no tabs |
