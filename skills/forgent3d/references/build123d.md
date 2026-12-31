@@ -196,7 +196,10 @@ library requires `--live`.
 
 `export` runs on the same bundled engine, writes the file next to the source, and
 talks to nothing — free: STL or 3MF to print, GLB to open in any glTF viewer, OBJ
-for anything else. **It does not write STEP or BREP** (`--format step` exits 1 with
+for anything else. A model of several printed parts is handed over with
+`--format 3mf --plate` (stl too): each part is turned to the side `print` rests it on
+(`--down <body>=x,y,z` chooses another), set apart on the bed, bought parts left
+out. Don't write a layout of your own. **It does not write STEP or BREP** (`--format step` exits 1 with
 the way to it): exact STEP comes from Forgent3D web — `preview`, then the `model:`
 page's STEP export (the account's monthly free STEP exports, points, or a Pro
 plan). Tell the user that rather than looking for another route.
