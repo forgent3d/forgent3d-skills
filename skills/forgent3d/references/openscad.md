@@ -84,6 +84,13 @@ CAD tool), hand them the `preview` link — the page behind it converts the file
 with true cylinders and spheres and exports STEP. Say that in your reply rather
 than apologising for the format.
 
+## serve shows it locally
+
+`serve <file.scad>` opens the render on a local page with the Customizer
+parameters as live controls; *Save to file* writes the moved literals back. It is
+the default way to show the user the part. Interactive HTML tabs are for the
+build123d route only.
+
 ## preview publishes a link that carries the code
 
 `preview` puts the file itself into the link (`…/scad#code=…`): whoever opens it

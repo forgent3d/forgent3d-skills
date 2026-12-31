@@ -33,6 +33,7 @@ cad-build snapshot   <file> [--view front] [--line-art] [--xray]     # orthograp
 cad-build knobs      <file>                                          # every published control built at its extremes
 cad-build export     <file> --format stl|3mf|glb|obj                 # meshes, local and free
 cad-build login      --no-open                                       # sign in: prints a URL + code, waits for approval
+cad-build serve      [file | folder]                                 # live local page: 3D, sliders, tabs/*.html — no sign-in
 cad-build whoami                                                     # which Forgent3D account preview uploads to
 cad-build logout                                                     # revoke and forget the sign-in
 cad-build preview    <file>                                          # model.py → user's account + links; .scad → link
