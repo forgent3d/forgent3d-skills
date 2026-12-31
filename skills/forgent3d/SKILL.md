@@ -139,12 +139,20 @@ to what, the scale of a photographed object).
    printing (and `cad-build coupon` when the user wants a small fit-test 3MF
    first), and `cad-build knobs` if the file publishes controls — fix anything
    `BROKEN` or `WARNS`.
-7. **Hand it over locally: `cad-build serve <file>`**, and give the user the
-   `http://127.0.0.1:<port>` it prints. No sign-in, nothing uploaded; the page
-   follows every later edit, so serve once and keep working. Add `cad-build
-   export` when they need a mesh file itself. Close with the defaults and forks
-   you settled.
-8. **Go online only when asked** for a link others can open, or an exact STEP:
+7. **Add a "Try it" page when the part does something worth trying (build123d
+   route)**: for a newly designed functional part, mechanism, or assembly, read
+   [references/try-it.md](references/try-it.md) and write one focused
+   interactive page to `tabs/<name>.html` beside `model.py` — let the user
+   operate the mechanism, test fit/clearance with the real object it holds, step
+   through assembly, or inspect print/load tradeoffs rather than a generic
+   spin-or-explode view. Skip it on quick dimension tweaks, fixes, or trivial
+   static blocks.
+8. **Hand it over locally: `cad-build serve <file>`**, and give the user the
+   `http://127.0.0.1:<port>` it prints (fix any `problem:` line it reports on
+   `tabs/*.html`). No sign-in, nothing uploaded; the page follows every later
+   edit, so serve once and keep working. Add `cad-build export` when they need a
+   mesh file itself. Close with the defaults and forks you settled.
+9. **Go online only when asked** for a link others can open, or an exact STEP:
    `cad-build preview` (build123d route: sign in first — see below), then
    `cad-build tab publish` for each interactive page. The user can also press
    *Publish & Share* on the local page, which does the same.
@@ -164,14 +172,14 @@ Values the user moves on the page stay on the page until they press *Save to
 file*, which rewrites those literals in the source. Read the file again before
 you edit it.
 
-**Interactive pages** (a playable demo, assembly steps, an estimate — build123d
-route only): write one self-contained HTML file per page to
-`tabs/<name>.html` beside `model.py`. It appears as a tab, its `<title>` the
-label, and reloads when you change it. Run `cad-build help tab` before writing
-one: the page has no network, three.js and the built model come from
-`window.forgent`, `f3d-*` classes give it the app's look. It runs in the same
-sandbox as online, so a page that works here is published unchanged. `serve`
-prints a `problem:` line for a page that would be refused.
+**Interactive "Try it" pages** (build123d route only): write one self-contained
+HTML file per page to `tabs/<name>.html` beside `model.py`. It appears as a tab,
+its `<title>` the label, and reloads when you change it. See
+[references/try-it.md](references/try-it.md) for the minimal skeleton,
+`window.forgent` API, `f3d-*` theme, and design rules (or `cad-build help tab`
+for publishing flags). It runs in the same sandbox as online, so a page that
+works here publishes unchanged. `serve` prints a `problem:` line for any page
+that would be refused.
 
 ## Signing in (only for `preview` and `tab publish`)
 
