@@ -182,8 +182,9 @@ engine: same output, much sooner — so on a longer task start it **early**.
 The address works on the machine you run on. If the user is elsewhere (a remote
 or cloud sandbox), say so and offer `preview` instead.
 
-Values the user moves on the page stay on the page until they press *Save to
-file*, which rewrites those literals in the source. Read the file again before
+Values the user moves on the page are kept by the server, for every window that
+opens it, until they press *Reset*, or *Save to file*, which rewrites those
+literals in the source. Reset what you moved while testing. Read the file again before
 you edit it.
 
 **Interactive "Try it" pages** (build123d route only): write one self-contained
