@@ -10,7 +10,7 @@ The part should prove itself in the first ten seconds, in the user's hands.
 2. **One big action.** A primary button or a drag on the part itself: *Pull the core*, *Drop the phone in*, *Add 5 kg*. It answers within a second.
 3. **A verdict in big words.** A filled banner in red, orange or green: "Jammed", "Fits", "Too weak for 10 kg", with one line of numbers under it.
 4. **A knob that flips it.** Name the parameter to move ("Rib thickness, under Parameters"). It rebuilds the real part and the verdict changes. This is what separates it from an animation, so make sure at least one knob crosses the line.
-5. **The way out.** The user can print it: the 3MF is in *Export*, and a fit has its `cad-build coupon` piece.
+5. **The way out.** The user can print it: the 3MF is in *Export* (*Parts laid out to print* when there are several), and a fit has its `cad-build coupon` piece.
 
 Which story:
 
