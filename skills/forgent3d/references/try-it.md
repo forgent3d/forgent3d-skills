@@ -2,20 +2,30 @@
 
 On the **build123d route**, any self-contained HTML file written to `tabs/<name>.html` beside `model.py` appears automatically as a live tab next to the 3D model on `cad-build serve` (and publishes unchanged via `cad-build tab publish` or the page's *Publish & Share* button).
 
-Use a Try-it page to show that the part **actually works** — not just that it looks nice.
+The part should prove itself in the first ten seconds, in the user's hands.
 
-## When to write one (and what makes it worth opening)
+## The shape of a page people show each other
 
-- **Write one by default** when you just designed a new functional part, mechanism, or assembly that has real behavior to test.
-- **Skip it** on quick dimension tweaks ("make the wall 3 mm"), bug fixes, trivial static blocks, or the OpenSCAD route (`.scad` has no tabs).
-- **Avoid lazy Three.js eye candy**: don't default to a pointless auto-spin or generic exploded-view slider when the part doesn't call for one, and never fake parametric edits with `mesh.scale` (real parameter changes belong to `#@` knobs, which trigger `onModelUpdate`).
-- **Pick the one interaction that fits the part**:
-  - **Mechanism / action**: let the user operate it and see real pass/fail states — dial a combination lock to unlock/jam, open a hinge to its stop, slide a latch, drive gears.
-  - **Fit & clearance**: render the real object the part holds (phone + MagSafe puck, bearing, desk edge, M4 bolt) alongside the built bodies, with a section/xray or clearance view so the user can see it actually seats.
-  - **Assembly / build**: step through parts in real build order (highlighting the active piece and fasteners) only when the assembly genuinely has multi-step order.
-  - **Print / load tradeoff**: surface real numbers — run `cad-build print` and write its findings into the page, or compute a simple beam/cantilever check (flagging thin walls, overhangs, or deflection under load). On `cad-build serve` the page can also read them live from `getModel().print` (see the API table), so a slider that thickens a thin wall turns the finding green.
+1. **Open on the problem.** The page loads in a state that already tells the story: two rings green and one orange, a bearing rattling in its pocket, a shelf bent under 10 kg. No intro, no title card, no spinning model.
+2. **One big action.** A primary button or a drag on the part itself: *Pull the core*, *Drop the phone in*, *Add 5 kg*. It answers within a second.
+3. **A verdict in big words.** A filled banner in red, orange or green: "Jammed", "Fits", "Too weak for 10 kg", with one line of numbers under it.
+4. **A knob that flips it.** Name the parameter to move ("Rib thickness, under Parameters"). It rebuilds the real part and the verdict changes. This is what separates it from an animation, so make sure at least one knob crosses the line.
+5. **The way out.** The user can print it: the 3MF is in *Export*, and a fit has its `cad-build coupon` piece.
 
-Keep the page focused on **one** job and **2–4 controls** — clean, immediate, no wall of marketing copy.
+Which story:
+
+- **Mechanism**: let them operate it, wrong and right. Offer a *See inside* toggle that shows why.
+- **Fit**: the real object at its real size, dropping in, cut open, with a close-up of the gap in mm.
+- **Load / print**: weight goes on, the part bends and colours, the print findings sit beside it.
+- **Assembly**: build order step by step, only when the order matters.
+
+## Evidence before pixels
+
+1. **Prove it in the kernel first.** Sweep the motion with `measure.interference`, measure the seat with `measure.cylinders`, read `cad-build print`. If the check and the page disagree, the page is wrong.
+2. **Read the built mesh.** Take a pocket's diameter or a slot's angle from `getModel().bodies`, so a changed knob changes the verdict. A constant copied into the page goes stale.
+3. **State the method on the page** in one line: the rule or formula, the material values, what is left out. An estimate is called an estimate.
+
+**Skip it** on edits to a part that has its page already, on fixes, and for a `.scad` (no tabs there). 2-4 controls; everything else is a knob.
 
 ## Page rules (enforced by the sandbox)
 
@@ -66,7 +76,8 @@ Light/dark mode follows the user's switch automatically when you use `f3d-*` cla
 <body>
 <div id="stage" class="f3d-stage"></div>
 <aside class="f3d-panel f3d-side">
-  <!-- 2–4 focused controls + a Reset button -->
+  <div id="verdict" role="status">…</div>
+  <!-- the one big action (class f3d-primary), 1–3 more controls, Reset -->
 </aside>
 <script>
 (async () => {

@@ -139,19 +139,31 @@ to what, the scale of a photographed object).
    printing (and `cad-build coupon` when the user wants a small fit-test 3MF
    first), and `cad-build knobs` if the file publishes controls — fix anything
    `BROKEN` or `WARNS`.
-7. **Add a "Try it" page when the part does something worth trying (build123d
-   route)**: for a newly designed functional part, mechanism, or assembly, read
-   [references/try-it.md](references/try-it.md) and write one focused
-   interactive page to `tabs/<name>.html` beside `model.py` — let the user
-   operate the mechanism, test fit/clearance with the real object it holds, step
-   through assembly, or inspect print/load tradeoffs rather than a generic
-   spin-or-explode view. Skip it on quick dimension tweaks, fixes, or trivial
-   static blocks.
-8. **Hand it over locally: `cad-build serve <file>`**, and give the user the
-   `http://127.0.0.1:<port>` it prints (fix any `problem:` line it reports on
-   `tabs/*.html`). No sign-in, nothing uploaded; the page follows every later
-   edit, so serve once and keep working. Add `cad-build export` when they need a
-   mesh file itself. Close with the defaults and forks you settled.
+7. **Give every new part something to try (build123d route)**: read
+   [references/try-it.md](references/try-it.md) and write one page to
+   `tabs/<name>.html` beside `model.py` in the same turn, without being asked.
+   Pick the moment that makes a person lean in: the lock that jams on a wrong
+   code, the phone that drops into its dock, the shelf that sags until the rib
+   gets thicker. It opens on the problem, one control turns it into the answer,
+   and at least one `#@` knob flips the verdict by rebuilding the real part.
+   Publish 2-4 knobs on a new part: the size the user named, the fit
+   clearance, and what changes the behaviour (tooth count, rib, code). A part
+   with none leaves the page nothing to turn.
+   Skip it when the turn only edits an existing part ("make the wall 3 mm"):
+   check that the page you already wrote still tells the truth, and leave it.
+8. **Open it: `cad-build serve <file>`** early, as soon as the first version
+   builds, and give the user the `http://127.0.0.1:<port>` it prints, so they
+   watch the part take shape. Fix any `problem:` line it reports on
+   `tabs/*.html`. No sign-in, nothing uploaded; the page follows every edit.
+   Close with four short things, in this order:
+   - the link, and the **one thing to do first** ("dial 3-1-4 and pull");
+   - the knob that changes the outcome;
+   - the file to print: `cad-build export --format 3mf`, and a
+     `cad-build coupon` piece first when something has to fit;
+   - one line that *Publish & Share* on that page makes a link other people can
+     open and try, if they want to show it. Say it once, never press for it.
+
+   Then the defaults and forks you settled.
 9. **Go online only when asked** for a link others can open, or an exact STEP:
    `cad-build preview` (build123d route: sign in first — see below), then
    `cad-build tab publish` for each interactive page. The user can also press
