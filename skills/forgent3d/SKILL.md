@@ -158,8 +158,10 @@ to what, the scale of a photographed object).
    Close with four short things, in this order:
    - the link, and the **one thing to do first** ("dial 3-1-4 and pull");
    - the knob that changes the outcome;
-   - the file to print: `cad-build export --format 3mf`, and a
-     `cad-build coupon` piece first when something has to fit;
+   - the file to print: `cad-build export --format 3mf` (`--plate` when a
+     `model.py` has several parts), and a small piece first when something has
+     to fit: `cad-build coupon`, or for a `.scad` the parameter values that
+     print just one socket;
    - one line that *Publish & Share* on that page makes a link other people can
      open and try, if they want to show it. Say it once, never press for it.
 

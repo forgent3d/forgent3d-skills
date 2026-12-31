@@ -58,7 +58,8 @@ style = "round";      // [round, square] ← dropdown
 lid = true;                              ← switch
 ```
 
-The comment line above an assignment is its caption. Keep parameters as
+The comment line above an assignment is its caption: keep it to three or four
+words ("Bits per row"), the page cuts off a longer one. Keep parameters as
 literals: an expression, or anything after the first `module`, is not one.
 `cad-build knobs` moves each one alone to its extremes and re-renders: `BROKEN`
 means OpenSCAD errors there or the render comes out empty; `WARNS` means it
@@ -106,8 +107,10 @@ folder (the page loads one), or as an STL from `export`.
 Step 3 of the shared workflow is `cad-build rebuild part.scad`: read bbox, volume and your
 `echo()` lines against the request, and every warning. Step 5 does not exist here — look
 (`snapshot`) instead of probing. Before handing off: `knobs` if the file publishes Customizer
-parameters, then `preview` (STEP lives on that page) and `export --format stl` (or `3mf`)
-when the user is printing it.
+parameters, then `serve` for the live local page, and `export --format 3mf` (or `stl`) when
+the user is printing it. A `color()` in the file goes into the 3MF, as one object with a
+colour per triangle. `preview` is for when they ask for a link others can open, or a STEP
+(it lives on that page).
 
 ## Modeling rules
 
