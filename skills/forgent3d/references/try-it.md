@@ -13,7 +13,7 @@ Use a Try-it page to show that the part **actually works** — not just that it 
   - **Mechanism / action**: let the user operate it and see real pass/fail states — dial a combination lock to unlock/jam, open a hinge to its stop, slide a latch, drive gears.
   - **Fit & clearance**: render the real object the part holds (phone + MagSafe puck, bearing, desk edge, M4 bolt) alongside the built bodies, with a section/xray or clearance view so the user can see it actually seats.
   - **Assembly / build**: step through parts in real build order (highlighting the active piece and fasteners) only when the assembly genuinely has multi-step order.
-  - **Print / load tradeoff**: surface real numbers — run `cad-build print` and write its findings into the page, or compute a simple beam/cantilever check (flagging thin walls, overhangs, or deflection under load). Don't build the page on `getModel().print`: it is missing on the local page (see the API table).
+  - **Print / load tradeoff**: surface real numbers — run `cad-build print` and write its findings into the page, or compute a simple beam/cantilever check (flagging thin walls, overhangs, or deflection under load). On `cad-build serve` the page can also read them live from `getModel().print` (see the API table), so a slider that thickens a thin wall turns the finding green.
 
 Keep the page focused on **one** job and **2–4 controls** — clean, immediate, no wall of marketing copy.
 
@@ -41,7 +41,7 @@ Light/dark mode follows the user's switch automatically when you use `f3d-*` cla
 | --- | --- |
 | `THREE`, `OrbitControls` | Bundled three.js; world is mm, Z-up |
 | `await loadThreeBodies()` | `{ [bodyName]: THREE.Group }` — built model meshes in assembled pose |
-| `await getModel()` | `{ title, bbox, bodies: [{ name, color, material, purchased, bbox, positions, indices }], joints: [{ id, kind, moveBody, refBody, origin, axis, limits }], params: { [NAME]: { value, min, max, label } }, print?: { errors, warnings, findings } }`. `print` is **optional**: never there on `cad-build serve`, and online only after the user has run the print check. Guard it (`model.print?.findings ?? []`) |
+| `await getModel()` | `{ title, bbox, bodies: [{ name, color, material, purchased, bbox, positions, indices }], joints: [{ id, kind, moveBody, refBody, origin, axis, limits }], params: { [NAME]: { value, min, max, label } }, print?: { errors, warnings, findings } }`. `print` is **optional**. On `cad-build serve` it is the print check of the build on screen and arrives a moment after the model (`onModelUpdate` fires a second time); online it is there once the user has run the print check. While it is missing, say the check is pending, never that the part prints |
 | `onModelUpdate(cb)` | Fires when the user changes a `#@` knob or `model.py` rebuilds — re-fetch bodies/model |
 | `themeColor(name)` / `onThemeChange(cb)` | Read `"#rrggbb"` theme colors for Three.js materials/grids and react to theme switches |
 | `savedState` / `saveState(v)` | Persist user choices across reload/tab switches (JSON <= 8 KiB) |
