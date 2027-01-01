@@ -123,6 +123,26 @@ request gives no dimension and no common standard fixes it; and a fork whose
 branches are **different parts** (which view a sketch shows, which face mounts
 to what, the scale of a photographed object).
 
+## Looks like a product
+
+Anything a person will hold, press or keep on a desk should look designed, not
+just dimensioned. Defaults, not rules: what the user asks for wins, and a jig or
+a bracket stays plain.
+
+- **Colour**: two matte neutrals (bone `#e6dfd1`, charcoal `#2c3036`, slate
+  `#5b636d`, aluminium) and **one** accent (orange `#e8552d`, brass `#c9a14a` or
+  deep teal `#0f5e63`) on the part that is pressed or moves. Not a colour per
+  part: a rainbow reads as a toy. Red, amber and green mean fail, warn and pass.
+- **Edges**: one chamfer or fillet size for the outside (1 to 2 mm on a hand-sized
+  part), a smaller one on what fingers touch. No raw box corners on a shell.
+- **Details that do a job**: flutes or knurls where it is gripped, a recess for
+  screw heads, a frame round a window, a gap of even width between lid and body.
+  Skip what is only decoration.
+- **Proportion**: slope the face that is read from a chair, keep walls and margins
+  even, let the mechanism be seen through a window when it is the interesting part.
+- None of it may cost function: clearances, wall thickness and printability come
+  first, and `cad-build print` still has to pass.
+
 ## Workflow
 
 1. **Open with one concrete sentence** naming the route and your approach.
@@ -191,8 +211,8 @@ you edit it.
 **Interactive "Try it" pages** (build123d route only): write one self-contained
 HTML file per page to `tabs/<name>.html` beside `model.py`. It appears as a tab,
 its `<title>` the label, and reloads when you change it. See
-[references/try-it.md](references/try-it.md) for the minimal skeleton,
-`window.forgent` API, `f3d-*` theme, and design rules (or `cad-build help tab`
+[references/try-it.md](references/try-it.md) for the minimal skeleton, the studio
+stage (light, materials, shadow and 3/4 view in one call), `window.forgent` API, `f3d-*` theme, and design rules (or `cad-build help tab`
 for publishing flags). It runs in the same sandbox as online, so a page that
 works here publishes unchanged. `serve` prints a `problem:` line for any page
 that would be refused.
