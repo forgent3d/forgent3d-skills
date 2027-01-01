@@ -21,11 +21,19 @@ Which story:
 
 ## Evidence before pixels
 
-1. **Prove it in the kernel first.** Sweep the motion with `measure.interference`, measure the seat with `measure.cylinders`, read `cad-build print`. If the check and the page disagree, the page is wrong.
-2. **Read the built mesh.** Take a pocket's diameter or a slot's angle from `getModel().bodies`, so a changed knob changes the verdict. A constant copied into the page goes stale.
-3. **State the method on the page** in one line: the rule or formula, the material values, what is left out. An estimate is called an estimate.
+1. **Show the built parts, in 3D.** A mechanism, fit or load page moves the
+   bodies from `loadThreeBodies()`: hide the cover, clip with a plane, look
+   straight down if the action is flat. Never redraw the part in SVG or on a 2D
+   canvas: a drawing looks the same when the part is wrong, and the user asked
+   to see theirs. What is not in the model (a phone, a tube, water) is a three.js
+   mesh in the same scene, at its real size. A small diagram may sit beside it.
+   This holds when another design skill is in use too: take its type and
+   colours, keep the real parts.
+2. **Prove it in the kernel first.** Sweep the motion with `measure.interference`, measure the seat with `measure.cylinders`, read `cad-build print`. If the check and the page disagree, the page is wrong.
+3. **Read the built mesh.** Take a pocket's diameter or a slot's angle from `getModel().bodies`, so a changed knob changes the verdict. A constant copied into the page goes stale.
+4. **State the method on the page** in one line: the rule or formula, the material values, what is left out. An estimate is called an estimate.
 
-**Skip it** on edits to a part that has its page already, on fixes, and for a `.scad` (no tabs there). 2-4 controls; everything else is a knob.
+**Skip it** on edits to a part that has its page already, on fixes, and for a `.scad` (no tabs there). 2-4 controls; everything else is a knob. **Never repeat a knob as a slider on the page**: the page cannot move the real one, so the two disagree and the part is not rebuilt. Point at it by name instead ("Occlusion gap, under Parameters").
 
 ## Page rules (enforced by the sandbox)
 
