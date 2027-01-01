@@ -144,7 +144,8 @@ to what, the scale of a photographed object).
    `tabs/<name>.html` beside `model.py` in the same turn, without being asked.
    Pick the moment that makes a person lean in: the lock that jams on a wrong
    code, the phone that drops into its dock, the shelf that sags until the rib
-   gets thicker. It opens on the problem, one control turns it into the answer,
+   gets thicker. It moves the built parts themselves, never a drawing of them. It opens on
+   the problem, one control turns it into the answer,
    and at least one `#@` knob flips the verdict by rebuilding the real part.
    Publish 2-4 knobs on a new part: the size the user named, the fit
    clearance, and what changes the behaviour (tooth count, rib, code). A part
