@@ -47,7 +47,8 @@ The OpenSCAD route, the `imports/` handling on the build123d route (`import_cad`
 general need `@forgent3d/cad-build` **0.4.0 or later**; `login` / `whoami` / `logout`,
 the signed-in `preview` and the mesh-only `export` need **0.6.0 or later** (from 0.6.0 STEP
 is exported on Forgent3D web, not by the CLI); `coupon`, `tab publish`, multi-file `.py`
-uploads, `print_settings` 3MF metadata and mesh-body print checks need **0.7.0 or later**; `serve` needs **0.8.0 or later**.
+uploads, `print_settings` 3MF metadata and mesh-body print checks need **0.7.0 or later**; `serve` needs **0.8.0 or later**;
+the studio stage of interactive pages (`createStudioStage`) needs **0.8.1 or later**.
 SKILL.md uses commands and flags of the current CLI; the launcher always asks npx for
 `@latest`, so a new CLI must be **published before** skill text that relies on it is pushed.
 
