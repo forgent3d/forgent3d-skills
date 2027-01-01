@@ -33,7 +33,7 @@ Which story:
 3. **Read the built mesh.** Take a pocket's diameter or a slot's angle from `getModel().bodies`, so a changed knob changes the verdict. A constant copied into the page goes stale.
 4. **State the method on the page** in one line: the rule or formula, the material values, what is left out. An estimate is called an estimate.
 
-**Skip it** on edits to a part that has its page already, on fixes, and for a `.scad` (no tabs there). 2-4 controls; everything else is a knob. **Never repeat a knob as a slider on the page**: the page cannot move the real one, so the two disagree and the part is not rebuilt. Point at it by name instead ("Occlusion gap, under Parameters").
+**Skip it** on edits to a part that has its page already, on fixes, and for a `.scad` (no tabs there). 2-4 controls; everything else is a knob. **Never repeat a knob as a slider on the page**: the page cannot move the real one, so the two disagree and the part is not rebuilt. Point at it by name instead ("Occlusion gap, under Parameters"). A slider on the page is for what you try on the part (another phone, a heavier load), which is also how "won't fit" can ever show.
 
 ## Page rules (enforced by the sandbox)
 
